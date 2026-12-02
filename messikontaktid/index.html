@@ -5,39 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Messikontaktid - CRM-i lisa</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0F2A3C">
+<meta name="theme-color" content="#15151D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Messikontaktid">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--dark:#0F2A3C;--light:#F6F4EE;--card:#FFFDF8;--accent:#E8572A;--accent-soft:#FBE3DA;--teal:#2BA8A0;--teal-soft:#DDF2F0;--muted:#6B7780;--line:#E3DED3;--hot:#E8572A;--warm:#F3B98F;--cold:#C9D3D9;--radius:14px}
+:root{--dark:#15151D;--light:#F1F2F4;--card:#FFFFFF;--accent:#C8F31D;--accent-soft:#F4FCCF;--teal:#15151D;--teal-soft:#E6E7EC;--muted:#6B6B78;--line:#D9DAE0;--hot:#FF4D4D;--warm:#FFC21A;--cold:#D9DAE0;--radius:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#E9E6DE}
-body{font-family:'IBM Plex Sans',Arial,sans-serif;color:var(--dark);-webkit-font-smoothing:antialiased}
+html,body{height:100%;background:#DADBE1}
+body{font-family:'Inter',Arial,sans-serif;color:var(--dark);-webkit-font-smoothing:antialiased}
 .phone{position:relative;max-width:430px;min-height:100dvh;margin:0 auto;background:var(--light);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(15,42,60,.12)}
-@media(min-width:500px){.phone{min-height:860px;height:92vh;max-height:920px;margin:2vh auto;border-radius:36px;overflow:hidden;border:8px solid #1B3F55}}
+@media(min-width:500px){.phone{min-height:860px;height:92vh;max-height:920px;margin:2vh auto;border-radius:36px;overflow:hidden;border:8px solid #15151D}}
 header{padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
-header h1{font-family:'Space Grotesk',Arial,sans-serif;font-size:18px;font-weight:600;letter-spacing:.2px}
-header .ev{font-size:12px;color:#8FA3AE;margin-top:2px}
+header h1{font-family:'Inter',Arial,sans-serif;font-size:18px;font-weight:700;letter-spacing:-.2px}
+header .ev{font-size:12px;color:#B8B8C4;margin-top:2px}
 header button.back{background:transparent;border:0;color:#fff;font-size:15px;padding:6px 10px 6px 0;cursor:pointer;font-family:inherit}
 main{flex:1 1 auto;overflow-y:auto;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
 nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;border:0;background:transparent;font-family:inherit;font-size:11px;font-weight:500;color:var(--muted);padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--accent)}
+nav button.on{color:var(--dark)}nav button.on svg{background:var(--accent);border-radius:8px;padding:2px}
 .screen{display:none}.screen.on{display:block}
-h2{font-family:'Space Grotesk',Arial,sans-serif;font-size:22px;font-weight:600;line-height:1.2;margin-bottom:6px}
+h2{font-family:'Inter',Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.3px;line-height:1.2;margin-bottom:6px}
 .sub{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.4}
-.eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.eyebrow{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dark);background:var(--accent);border-radius:4px;padding:3px 7px;margin-bottom:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
 .big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;margin-bottom:12px;cursor:pointer;font-family:inherit;color:var(--dark)}
-.big .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;background:var(--teal-soft)}
-.big .ic svg{width:24px;height:24px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.big.acc .ic{background:var(--accent-soft)}.big.acc .ic svg{stroke:var(--accent)}
+.big .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;background:var(--dark)}
+.big .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.big.acc .ic{background:var(--accent)}.big.acc .ic svg{stroke:var(--dark)}
 .big b{display:block;font-size:16px;font-weight:600;margin-bottom:2px}
 .big span{font-size:12.5px;color:var(--muted);line-height:1.35}
 .big:disabled{opacity:.5;cursor:default}
@@ -46,55 +46,55 @@ input[type=text],input[type=email],input[type=tel],textarea,select{width:100%;fo
 input:focus,textarea:focus,select:focus{border-color:var(--teal)}
 textarea{min-height:84px;resize:vertical;line-height:1.4}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:13px 16px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:13px 16px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--dark);margin-top:12px}
 .btn.sec{background:#fff;color:var(--dark);border:1px solid var(--line)}
-.btn.teal{background:var(--teal)}
+.btn.teal{background:var(--dark);color:#fff}
 .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin-top:0}
 .btn:disabled{opacity:.45;cursor:default}
 .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-family:inherit;cursor:pointer;color:var(--dark)}
 .chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
-.chip.hot.on{background:var(--hot);border-color:var(--hot)}
-.chip.warm.on{background:#E08A52;border-color:#E08A52}
-.chip.cold.on{background:#5B7A8C;border-color:#5B7A8C}
-.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;background:#E9E6DE;color:var(--dark)}
-.pill.hot{background:var(--hot);color:#fff}.pill.warm{background:var(--warm)}.pill.cold{background:var(--cold)}
-.pill.sent{background:var(--teal-soft);color:#1E7C76}
+.chip.hot.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.chip.warm.on{background:var(--warm);border-color:var(--warm);color:var(--dark)}
+.chip.cold.on{background:#6B6B78;border-color:#6B6B78;color:#fff}
+.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;background:#E6E7EC;color:var(--dark)}
+.pill.hot{background:var(--hot);color:#fff}.pill.warm{background:var(--warm);color:var(--dark)}.pill.cold{background:var(--cold)}
+.pill.sent{background:var(--accent);color:var(--dark)}
 .lead{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;cursor:pointer;font-family:inherit;color:var(--dark)}
-.lead .av{width:40px;height:40px;border-radius:12px;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:0 0 auto;font-family:'Space Grotesk',Arial,sans-serif}
+.lead .av{width:40px;height:40px;border-radius:12px;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:0 0 auto;font-family:'Inter',Arial,sans-serif}
 .lead b{display:block;font-size:15px;font-weight:600}
 .lead .m{font-size:12.5px;color:var(--muted);margin-top:2px}
 .lead .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-top:8px}
 .note .t{font-size:11px;color:var(--muted);margin-bottom:3px}
-.ai{background:var(--accent-soft);border-color:#F0B9A0}
-.ai .t{color:var(--accent);font-weight:600}
-.mic{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed var(--teal);border-radius:12px;padding:10px 12px;margin-top:10px}
+.ai{background:var(--accent-soft);border-color:#C8F31D}
+.ai .t{color:#5C7A00;font-weight:600}
+.mic{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed #9A9AA8;border-radius:12px;padding:10px 12px;margin-top:10px}
 .mic .dot{width:10px;height:10px;border-radius:50%;background:var(--cold);flex:0 0 auto}
-.mic.live .dot{background:var(--accent);animation:pulse 1s infinite}
+.mic.live .dot{background:var(--hot);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
 .mic .txt{font-size:13px;color:var(--muted);flex:1;min-height:18px}
-.mic button{border:0;background:var(--teal);color:#fff;border-radius:999px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
-.mic.live button{background:var(--accent)}
+.mic button{border:0;background:var(--dark);color:#fff;border-radius:999px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.mic.live button{background:var(--accent)}.mic.live button svg{stroke:var(--dark)}
 .mic button svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hint{font-size:12px;color:var(--muted);line-height:1.4;margin-top:8px}
 .kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13.5px;margin-top:6px}
 .kv div:nth-child(odd){color:var(--muted)}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
-.stat b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:22px;font-weight:600}
+.stat b{display:block;font-family:'Inter',Arial,sans-serif;font-size:24px;font-weight:700;letter-spacing:-.5px}
 .stat span{font-size:11px;color:var(--muted)}
 .photo{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px;display:block;max-height:220px;object-fit:cover}
-pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--dark);color:#D9E6EC;border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.45;margin-top:8px}
+pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--dark);color:#D9DAE0;border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.45;margin-top:8px}
 .toast{position:absolute;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--dark);color:#fff;padding:12px 14px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:5}
 .toast.on{opacity:1;transform:none}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 .empty{text-align:center;color:var(--muted);font-size:14px;padding:36px 20px;line-height:1.5}
-.bar{height:6px;background:#E9E6DE;border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--teal)}
+.bar{height:6px;background:#E6E7EC;border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;margin-top:12px}
-.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--dark)}
 .del{background:transparent;border:0;color:var(--muted);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-top:14px;display:block;width:100%}
 </style>
 </head>
@@ -102,7 +102,7 @@ pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;backgroun
 <div class="phone">
 <header>
   <div><button class="back" id="back" style="display:none">&#8592; Tagasi</button><h1 id="title">Messikontaktid</h1><div class="ev" id="evline"></div></div>
-  <span class="pill" id="cnt">0</span>
+  <span class="pill" id="cnt" style="background:#C8F31D;color:#15151D">0</span>
 </header>
 <main id="main">
 
@@ -133,7 +133,7 @@ pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;backgroun
   <p class="sub" id="formsub"></p>
   <img id="photo" class="photo" alt="Visiitkaardi foto" style="display:none">
   <div class="mic" id="micform" style="display:none"><span class="dot"></span><span class="txt" id="mictxt">Vajuta mikrofoni ja räägi</span><button id="micbtn" type="button" aria-label="Dikteeri"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-  <div id="busy" class="hint" style="display:none"><span class="spin" style="border-color:#c9d3d9;border-top-color:#2BA8A0"></span><span> Loen andmeid...</span></div>
+  <div id="busy" class="hint" style="display:none"><span class="spin" style="border-color:#D9DAE0;border-top-color:#15151D"></span><span> Loen andmeid...</span></div>
   <form id="form" autocomplete="off">
     <label>Nimi *</label><input type="text" id="f-name" required>
     <div class="row"><div><label>Ettevõte</label><input type="text" id="f-company"></div><div><label>Ametikoht</label><input type="text" id="f-title"></div></div>
@@ -288,7 +288,7 @@ function renderList(){
   const F=L.filter(l=>filter==='all'||(filter==='new'?l.status!=='sent':l.temp===filter));
   const el=document.getElementById('list');
   if(!F.length){el.innerHTML='<div class="empty">Siin pole veel ühtegi leadi.<br>Vajuta all "Lisa" ja skaneeri esimene kaart.</div>';}
-  else el.innerHTML=F.map(l=>`<button class="lead" data-id="${l.id}"><span class="av">${esc(initials(l.name))}</span><div style="flex:1;min-width:0"><b>${esc(l.name)}</b><div class="m">${esc([l.title,l.company].filter(Boolean).join(' · '))}</div><div class="tags">${l.temp?`<span class="pill ${tclass(l.temp)}">${esc(l.temp)}</span>`:''}${l.group?`<span class="pill">${esc(l.group)}</span>`:''}${l.status==='sent'?'<span class="pill sent">CRM-is</span>':''}<span class="pill" style="background:transparent;color:#6B7780">${esc(l.method)}</span></div></div></button>`).join('');
+  else el.innerHTML=F.map(l=>`<button class="lead" data-id="${l.id}"><span class="av">${esc(initials(l.name))}</span><div style="flex:1;min-width:0"><b>${esc(l.name)}</b><div class="m">${esc([l.title,l.company].filter(Boolean).join(' · '))}</div><div class="tags">${l.temp?`<span class="pill ${tclass(l.temp)}">${esc(l.temp)}</span>`:''}${l.group?`<span class="pill">${esc(l.group)}</span>`:''}${l.status==='sent'?'<span class="pill sent">CRM-is</span>':''}<span class="pill" style="background:transparent;color:#6B6B78">${esc(l.method)}</span></div></div></button>`).join('');
   el.querySelectorAll('.lead').forEach(b=>b.onclick=()=>openDetail(b.dataset.id));
   const unsent=L.filter(l=>l.status!=='sent').length;
   const sa=document.getElementById('sendall');sa.disabled=!unsent;sa.textContent=unsent?`Saada ${unsent} saatmata leadi CRM-i ja turundusse`:'Kõik leadid on CRM-is';
@@ -383,19 +383,19 @@ function openDetail(id){
   const flow=l.group?('HubSpot: voog "'+l.group+'"'):'HubSpot: voog määramata (lisa tooterühm)';
   const route=l.temp==='Külm'?'Ainult meilivoog, müüjale ei jaotata':l.temp?'Loosiga müüjale 24 h jooksul + meilivoog':'Temperatuur määramata';
   document.getElementById('detail').innerHTML=`
-  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="av" style="width:48px;height:48px;border-radius:14px;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:600;font-family:'Space Grotesk',Arial,sans-serif">${esc(initials(l.name))}</span><div><h2 style="margin:0">${esc(l.name)}</h2><div class="sub" style="margin:0">${esc([l.title,l.company].filter(Boolean).join(' · '))}</div></div></div>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="av" style="width:48px;height:48px;border-radius:14px;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:600;font-family:'Inter',Arial,sans-serif">${esc(initials(l.name))}</span><div><h2 style="margin:0">${esc(l.name)}</h2><div class="sub" style="margin:0">${esc([l.title,l.company].filter(Boolean).join(' · '))}</div></div></div>
   <div class="chips" style="margin-bottom:12px">${l.temp?`<span class="pill ${tclass(l.temp)}">${esc(l.temp)}</span>`:''}${l.group?`<span class="pill">${esc(l.group)}</span>`:''}${l.intent?`<span class="pill">${esc(l.intent)}</span>`:''}<span class="pill ${l.status==='sent'?'sent':''}">${l.status==='sent'?'CRM-is':'Saatmata'}</span></div>
-  <div class="card"><div class="eyebrow">Kontakt</div><div class="kv"><div>Telefon</div><div>${esc(l.phone||'-')}</div><div>E-post</div><div>${esc(l.email||'-')}</div><div>Allikas</div><div>Mess: ${esc(state.event.name||'?')} <span style="color:#6B7780">(määras süsteem)</span></div><div>Kogus</div><div>${esc(state.event.rep||'-')} · ${esc(l.method)}</div><div>Nõusolek</div><div>${l.consent?'Jah':'<span style="color:#E8572A">Puudub, küsi enne saatmist</span>'}</div></div></div>
+  <div class="card"><div class="eyebrow">Kontakt</div><div class="kv"><div>Telefon</div><div>${esc(l.phone||'-')}</div><div>E-post</div><div>${esc(l.email||'-')}</div><div>Allikas</div><div>Mess: ${esc(state.event.name||'?')} <span style="color:#6B6B78">(määras süsteem)</span></div><div>Kogus</div><div>${esc(state.event.rep||'-')} · ${esc(l.method)}</div><div>Nõusolek</div><div>${l.consent?'Jah':'<span style="color:#FF4D4D">Puudub, küsi enne saatmist</span>'}</div></div></div>
   <div class="card"><div class="eyebrow">Taust ja märkused</div><div style="font-size:14px;line-height:1.45">${esc(l.notes||'Märkusi pole veel.')}</div>
     <div id="notes">${(l.log||[]).map(n=>`<div class="note ${n.who==='AI'?'ai':''}"><div class="t">${esc(n.who)} · ${new Date(n.t).toLocaleString('et-EE',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})}</div>${esc(n.text)}</div>`).join('')}</div>
     <div class="mic" id="micnote"><span class="dot"></span><span class="txt" id="micnotetxt">${dict?'Lisa häälega: ostukavatsus, millest rääkisite, taust':'Kõnetuvastus pole selles brauseris saadaval'}</span><button type="button" id="micnotebtn" aria-label="Dikteeri märkus" ${dict?'':'disabled style="opacity:.4"'}><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
     <div class="row" style="margin-top:8px"><input type="text" id="notetxt" placeholder="või trüki märkus"><button class="btn sm sec" id="noteadd" type="button" style="flex:0 0 auto">Lisa</button></div>
-    <div id="notebusy" class="hint" style="display:none"><span class="spin" style="border-color:#c9d3d9;border-top-color:#2BA8A0"></span> Uuendan leadi...</div>
+    <div id="notebusy" class="hint" style="display:none"><span class="spin" style="border-color:#D9DAE0;border-top-color:#15151D"></span> Uuendan leadi...</div>
   </div>
   <div class="card"><div class="eyebrow">Mis juhtub saatmisel</div><div class="kv"><div>CRM</div><div>Kliendikaart: allikas, temperatuur, tooterühm, märkused, järgmine samm: ${esc(l.next||'-')}</div><div>Müük</div><div>${route}</div><div>Turundus</div><div>${esc(flow)}</div></div></div>
   <button class="btn teal" id="send" ${l.status==='sent'?'disabled':''}>${l.status==='sent'?'Saadetud CRM-i ja turundusse':'Saada CRM-i ja turundusse'}</button>
   <button class="btn sec" id="editlead">Muuda välju</button>
-  <details style="margin-top:12px"><summary style="font-size:13px;color:#6B7780;cursor:pointer">Näita paketti, mille CRM saab</summary><pre>${esc(JSON.stringify(payload(l),null,2))}</pre></details>
+  <details style="margin-top:12px"><summary style="font-size:13px;color:#6B6B78;cursor:pointer">Näita paketti, mille CRM saab</summary><pre>${esc(JSON.stringify(payload(l),null,2))}</pre></details>
   <button class="del" id="dellead">Kustuta see lead</button>`;
   show('detail');
   const addNote=async(text,who)=>{
