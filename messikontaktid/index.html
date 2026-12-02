@@ -166,6 +166,9 @@ pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;backgroun
     <label>Ürituse nimi</label><input type="text" id="e-name" placeholder="Nt: Elektriala Mess 2027">
     <label>Kuupäev</label><input type="text" id="e-date" placeholder="Nt: 12.-13.03.2027">
     <label>Koguja (müüja või turundaja)</label><input type="text" id="e-rep" placeholder="Sinu nimi">
+    <label>Dikteerimise keel</label>
+    <div class="chips" id="c-lang"><button type="button" class="chip" data-v="et-EE">Eesti</button><button type="button" class="chip" data-v="en-US">English</button><button type="button" class="chip" data-v="fi-FI">Suomi</button></div>
+    <p class="hint">Android/Chrome tunneb eesti keelt; iPhone'i Safari eesti keelt ei toeta, seal vali English.</p>
     <label>CRM-i saatmise aadress (webhook, valikuline)</label><input type="text" id="e-hook" placeholder="https://... Power Automate, Make, Zapier või oma CRM">
     <p class="hint">Kui aadress on olemas, saadab "Saada CRM-i" iga leadi JSON-paketi sinna HTTP POST-iga. Dynamics 365: Power Automate voog "When an HTTP request is received" → Dataverse "Add a new row" (Leads). Oma CRM: mis tahes URL, mis võtab vastu JSON-i.</p>
     <button class="btn sec" id="e-save">Salvesta</button>
@@ -196,7 +199,7 @@ pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;backgroun
 <script>
 // ---------- state ----------
 const LS='messiapp-v1';
-let state={event:{name:'',date:'',rep:'',hook:''},leads:[]};
+let state={event:{name:'',date:'',rep:'',hook:'',lang:'et-EE'},leads:[]};
 try{const raw=localStorage.getItem(LS);if(raw)state=Object.assign(state,JSON.parse(raw));}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 if(!state.leads.length&&!state.seeded){
@@ -217,7 +220,7 @@ const caphint=document.getElementById('caphint');
       onPartial:f=>handlers.partial.push(f),onFinal:f=>handlers.final.push(f),onState:f=>handlers.state.push(f),
       start(){return new Promise((res,rej)=>{
         try{rec=new SR();}catch(e){rej({code:'unavailable'});return;}
-        rec.lang='et-EE';rec.continuous=true;rec.interimResults=true;wantStop=false;
+        rec.lang=(state.event.lang||'et-EE');rec.continuous=true;rec.interimResults=true;wantStop=false;
         rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else part+=r[0].transcript;}
           if(fin)handlers.final.forEach(f=>f({text:fin.trim()}));if(part)handlers.partial.forEach(f=>f({text:part}));};
         rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){rej({code:'not_granted'});}};
@@ -269,7 +272,7 @@ function show(name,opts){
   document.getElementById('title').textContent={leads:'Messikontaktid',add:'Lisa kontakt',form:'Kontakt',detail:'Lead',event:'Üritus'}[name];
   document.getElementById('main').scrollTop=0;
   if(name==='leads')renderList();
-  if(name==='event'){document.getElementById('e-name').value=state.event.name;document.getElementById('e-date').value=state.event.date;document.getElementById('e-rep').value=state.event.rep;document.getElementById('e-hook').value=state.event.hook||'';}
+  if(name==='event'){document.getElementById('e-name').value=state.event.name;document.getElementById('e-date').value=state.event.date;document.getElementById('e-rep').value=state.event.rep;document.getElementById('e-hook').value=state.event.hook||'';setChip('c-lang',state.event.lang||'et-EE');}
   renderHeader();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
@@ -308,7 +311,7 @@ const F=id=>document.getElementById(id);
 function resetForm(){F('form').reset();if(typeof defaultSubmit!=='undefined')F('form').onsubmit=defaultSubmit;F('photo').style.display='none';F('photo').removeAttribute('src');document.querySelectorAll('#s-form .chip').forEach(c=>c.classList.remove('on'));F('busy').style.display='none';F('micform').style.display='none';F('mictxt').textContent='Vajuta mikrofoni ja räägi';}
 function setChip(groupId,val){document.querySelectorAll('#'+groupId+' .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===val));}
 function getChip(groupId){const c=document.querySelector('#'+groupId+' .chip.on');return c?c.dataset.v:'';}
-document.querySelectorAll('#c-temp,#c-group,#c-intent').forEach(g=>g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.classList.contains('on');g.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));if(!on)b.classList.add('on');});
+document.querySelectorAll('#c-temp,#c-group,#c-intent,#c-lang').forEach(g=>g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.classList.contains('on');g.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));if(!on)b.classList.add('on');});
 
 F('b-manual').onclick=()=>{resetForm();draft={method:'Käsitsi'};F('formtitle').textContent='Sisesta käsitsi';F('formsub').textContent='Täida vähemalt nimi. Ülejäänu võib lisada hiljem häälega.';show('form');};
 
@@ -339,11 +342,11 @@ function parseLocal(text){
   const r={};const em=text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(em)r.email=em[0];
   const ph=text.match(/(\+?\d[\d\s-]{6,}\d)/);if(ph)r.phone=ph[1].trim();
   const t=text.toLowerCase();
-  if(/kuum|kohe|otsus|tellib/.test(t))r.temperature='Kuum';else if(/soe|huvi|pakkumi/.test(t))r.temperature='Soe';else if(/külm|info|hiljem/.test(t))r.temperature='Külm';
-  if(/laadija|parkla|elektriauto/.test(t))r.group='Autolaadijad';else if(/paat|sadam|mere|laev/.test(t))r.group='Meresõidukid';else if(/elektrisüsteem|alajaam|kilp|kaabel/.test(t))r.group='Elektrisüsteemid';
-  if(/kohe|sel kuul/.test(t))r.intent='Kohe';else if(/kvartal|kolme kuu|3 kuu/.test(t))r.intent='3 kuud';else if(/aasta|poole aasta|sügis|kevad/.test(t))r.intent='6-12 kuud';
-  const nm=text.match(/nimi(?: on)?\s+([A-ZÕÄÖÜ][\wõäöüšž-]+(?:\s+[A-ZÕÄÖÜ][\wõäöüšž-]+)?)/);if(nm)r.name=nm[1];
-  const co=text.match(/(?:firma|ettevõte)(?: on)?\s+([A-ZÕÄÖÜ][\wõäöüšž&. -]{1,40}?)(?:[,.]|\s+(?:telefon|meil|e-post|rääkisime)|$)/i);if(co)r.company=co[1].trim();
+  if(/kuum|kohe|otsus|tellib|\bhot\b|urgent|ready to buy|quote/.test(t))r.temperature='Kuum';else if(/soe|huvi|pakkumi|\bwarm\b|interest/.test(t))r.temperature='Soe';else if(/külm|info|hiljem|\bcold\b|just looking|later/.test(t))r.temperature='Külm';
+  if(/laadija|parkla|elektriauto|charger|charging|parking|\bev\b/.test(t))r.group='Autolaadijad';else if(/paat|sadam|mere|laev|boat|harbou?r|marina|marine|vessel/.test(t))r.group='Meresõidukid';else if(/elektrisüsteem|alajaam|kilp|kaabel|switchboard|substation|cabling|electrical/.test(t))r.group='Elektrisüsteemid';
+  if(/kohe|sel kuul|right away|this month|immediately/.test(t))r.intent='Kohe';else if(/kvartal|kolme kuu|3 kuu|quarter|three months|3 months/.test(t))r.intent='3 kuud';else if(/aasta|poole aasta|sügis|kevad|next year|six months|6 months|spring|autumn/.test(t))r.intent='6-12 kuud';
+  const nm=text.match(/(?:nimi(?: on)?|name is|this is|my name is)\s+([A-ZÕÄÖÜ][\wõäöüšž-]+(?:\s+[A-ZÕÄÖÜ][\wõäöüšž-]+)?)/i);if(nm)r.name=nm[1];
+  const co=text.match(/(?:firma|ettevõte|company|from)(?: on| is)?\s+([A-ZÕÄÖÜ][\wõäöüšž&. -]{1,40}?)(?:[,.]|\s+(?:telefon|meil|e-post|rääkisime|phone|email|we talked)|$)/i);if(co)r.company=co[1].trim();
   return r;
 }
 async function interpret(text,forLead){const r=parseLocal(text);if(forLead)r.summary='';return r;}
@@ -449,7 +452,7 @@ async function deliver(l){
 }
 
 // ---------- event / export ----------
-F('e-save').onclick=()=>{state.event={name:F('e-name').value.trim(),date:F('e-date').value.trim(),rep:F('e-rep').value.trim(),hook:F('e-hook').value.trim()};save();renderHeader();toast('Üritus salvestatud');};
+F('e-save').onclick=()=>{state.event={name:F('e-name').value.trim(),date:F('e-date').value.trim(),rep:F('e-rep').value.trim(),hook:F('e-hook').value.trim(),lang:getChip('c-lang')||'et-EE'};save();renderHeader();toast('Üritus salvestatud');};
 function buildCsv(mode){
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const src='Mess: '+(state.event.name||'');
