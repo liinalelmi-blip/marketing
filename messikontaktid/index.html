@@ -172,7 +172,11 @@ pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;backgroun
     <div class="eyebrow">Kuhu leadid lähevad</div>
     <div class="kv"><div>CRM</div><div>Kliendikaart luuakse või täiendatakse; allikas, temperatuur ja tooterühm tulevad äpist</div><div>Loosijaotus</div><div>Kuumad ja soojad leadid jaotab CRM müüjate vahel loosiga</div><div>HubSpot</div><div>Meilivoog tooterühma järgi; külmad lähevad ainult voogu</div></div>
   </div>
-  <button class="btn sec" id="csv">Laadi alla CSV (kõik leadid)</button>
+  <div class="card"><div class="eyebrow">Ekspordi kontaktid</div>
+    <button class="btn sec" id="csv" style="margin-top:6px">CSV Excelile (eesti pealkirjad, semikoolon)</button>
+    <button class="btn sec" id="csvcrm">CSV CRM-ile: HubSpot, Mailchimp, Smaily (inglise pealkirjad, koma)</button>
+    <button class="btn sec" id="sharecsv" style="display:none">Jaga CSV-d (meil, Drive, AirDrop)</button>
+    <p class="hint">Kontaktid on ainult selles telefonis, seega laadi fail alla siit ja saada endale. CRM-i failis on nimi jagatud ees- ja perekonnanimeks ning allikas on veerus Lead Source.</p></div>
   <button class="btn sec" id="copyjson">Kopeeri JSON (CRM-i liidese näidis)</button>
   <button class="del" id="wipe">Kustuta kõik näidisandmed sellest telefonist</button>
   <p class="hint">Prototüüp. Andmed on ainult selles brauseris. "Saada CRM-i" koostab paketi, mille päris liides saadaks CRM-i ja HubSpoti.</p>
@@ -433,13 +437,23 @@ function deliver(l){l.status='sent';l.log=l.log||[];l.log.push({t:Date.now(),who
 
 // ---------- event / export ----------
 F('e-save').onclick=()=>{state.event={name:F('e-name').value.trim(),date:F('e-date').value.trim(),rep:F('e-rep').value.trim()};save();renderHeader();toast('Üritus salvestatud');};
-F('csv').onclick=async()=>{
-  const cols=['Nimi','Ettevõte','Ametikoht','Telefon','E-post','Allikas','Temperatuur','Tooterühm','Ostukavatsus','Järgmine samm','Nõusolek','Kogumisviis','Staatus','Märkused'];
+function buildCsv(mode){
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows=state.leads.map(l=>[l.name,l.company,l.title,l.phone,l.email,'Mess: '+(state.event.name||''),l.temp,l.group,l.intent,l.next,l.consent?'jah':'ei',l.method,l.status==='sent'?'CRM-is':'saatmata',(l.notes||'')+' '+(l.log||[]).map(n=>n.text).join(' | ')].map(q).join(';'));
-  const csv='﻿'+cols.join(';')+'\n'+rows.join('\n');
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='messikontaktid.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('CSV salvestatud');}catch(e){toast('Allalaadimine ei õnnestunud');}
-};
+  const src='Mess: '+(state.event.name||'');
+  const notes=l=>((l.notes||'')+' '+(l.log||[]).filter(n=>n.who!=='CRM').map(n=>n.text).join(' | ')).trim();
+  if(mode==='crm'){
+    const cols=['Email','First Name','Last Name','Company','Job Title','Phone','Lead Source','Event Date','Lead Temperature','Product Group','Buying Intent','Next Step','Consent','Captured Via','Status','Notes'];
+    const rows=state.leads.map(l=>{const parts=(l.name||'').trim().split(/\s+/);const first=parts.shift()||'';const last=parts.join(' ');
+      return [l.email,first,last,l.company,l.title,l.phone,src,state.event.date,l.temp,l.group,l.intent,l.next,l.consent?'yes':'no',l.method,l.status==='sent'?'sent':'new',notes(l)].map(q).join(',');});
+    return {name:'messikontaktid_crm.csv',text:cols.join(',')+'\n'+rows.join('\n')};
+  }
+  const cols=['Nimi','Ettevõte','Ametikoht','Telefon','E-post','Allikas','Temperatuur','Tooterühm','Ostukavatsus','Järgmine samm','Nõusolek','Kogumisviis','Staatus','Märkused'];
+  const rows=state.leads.map(l=>[l.name,l.company,l.title,l.phone,l.email,src,l.temp,l.group,l.intent,l.next,l.consent?'jah':'ei',l.method,l.status==='sent'?'CRM-is':'saatmata',notes(l)].map(q).join(';'));
+  return {name:'messikontaktid.csv',text:'\ufeff'+cols.join(';')+'\n'+rows.join('\n')};
+}
+async function saveCsv(mode){const f=buildCsv(mode);try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.text],{type:'text/csv;charset=utf-8'}));a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('CSV salvestatud: '+f.name);}catch(e){toast('Allalaadimine ei õnnestunud');}}
+F('csv').onclick=()=>saveCsv('excel');F('csvcrm').onclick=()=>saveCsv('crm');
+(function(){const b=F('sharecsv');if(navigator.share&&navigator.canShare){b.style.display='';b.onclick=async()=>{const f=buildCsv('crm');const file=new File([f.text],f.name,{type:'text/csv'});if(!navigator.canShare({files:[file]})){toast('Jagamine faile ei toeta, kasuta allalaadimist');return;}try{await navigator.share({files:[file],title:'Messikontaktid'});}catch(e){}};}})();
 F('copyjson').onclick=async()=>{const txt=JSON.stringify(state.leads.map(payload),null,2);try{await navigator.clipboard.writeText(txt);toast('JSON kopeeritud');}catch(e){toast('Kopeerimine ei õnnestunud');}};
 F('wipe').onclick=()=>{if(F('wipe').dataset.c){state={event:{name:'',date:'',rep:''},leads:[],seeded:true};save();show('leads');toast('Tühjendatud');}else{F('wipe').dataset.c='1';F('wipe').textContent='Vajuta veel kord: kustutab kõik leadid sellest telefonist';}};
 
