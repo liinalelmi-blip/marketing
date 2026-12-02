@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messikontaktid - CRM-i lisa</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F2A3C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Messikontaktid">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#0F2A3C;--light:#F6F4EE;--card:#FFFDF8;--accent:#E8572A;--accent-soft:#FBE3DA;--teal:#2BA8A0;--teal-soft:#DDF2F0;--muted:#6B7780;--line:#E3DED3;--hot:#E8572A;--warm:#F3B98F;--cold:#C9D3D9;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#E9E6DE}
+body{font-family:'IBM Plex Sans',Arial,sans-serif;color:var(--dark);-webkit-font-smoothing:antialiased}
+.phone{position:relative;max-width:430px;min-height:100dvh;margin:0 auto;background:var(--light);display:flex;flex-direction:column;box-shadow:0 0 40px rgba(15,42,60,.12)}
+@media(min-width:500px){.phone{min-height:860px;height:92vh;max-height:920px;margin:2vh auto;border-radius:36px;overflow:hidden;border:8px solid #1B3F55}}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+header h1{font-family:'Space Grotesk',Arial,sans-serif;font-size:18px;font-weight:600;letter-spacing:.2px}
+header .ev{font-size:12px;color:#8FA3AE;margin-top:2px}
+header button.back{background:transparent;border:0;color:#fff;font-size:15px;padding:6px 10px 6px 0;cursor:pointer;font-family:inherit}
+main{flex:1 1 auto;overflow-y:auto;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
+nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:transparent;font-family:inherit;font-size:11px;font-weight:500;color:var(--muted);padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+.screen{display:none}.screen.on{display:block}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-size:22px;font-weight:600;line-height:1.2;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.4}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;margin-bottom:12px;cursor:pointer;font-family:inherit;color:var(--dark)}
+.big .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;background:var(--teal-soft)}
+.big .ic svg{width:24px;height:24px;stroke:var(--teal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.big.acc .ic{background:var(--accent-soft)}.big.acc .ic svg{stroke:var(--accent)}
+.big b{display:block;font-size:16px;font-weight:600;margin-bottom:2px}
+.big span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.big:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=email],input[type=tel],textarea,select{width:100%;font-family:inherit;font-size:15px;color:var(--dark);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--teal)}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:13px 16px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;margin-top:12px}
+.btn.sec{background:#fff;color:var(--dark);border:1px solid var(--line)}
+.btn.teal{background:var(--teal)}
+.btn.sm{width:auto;padding:8px 12px;font-size:13px;margin-top:0}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-family:inherit;cursor:pointer;color:var(--dark)}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.chip.hot.on{background:var(--hot);border-color:var(--hot)}
+.chip.warm.on{background:#E08A52;border-color:#E08A52}
+.chip.cold.on{background:#5B7A8C;border-color:#5B7A8C}
+.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;background:#E9E6DE;color:var(--dark)}
+.pill.hot{background:var(--hot);color:#fff}.pill.warm{background:var(--warm)}.pill.cold{background:var(--cold)}
+.pill.sent{background:var(--teal-soft);color:#1E7C76}
+.lead{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;cursor:pointer;font-family:inherit;color:var(--dark)}
+.lead .av{width:40px;height:40px;border-radius:12px;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:0 0 auto;font-family:'Space Grotesk',Arial,sans-serif}
+.lead b{display:block;font-size:15px;font-weight:600}
+.lead .m{font-size:12.5px;color:var(--muted);margin-top:2px}
+.lead .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.note{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-top:8px}
+.note .t{font-size:11px;color:var(--muted);margin-bottom:3px}
+.ai{background:var(--accent-soft);border-color:#F0B9A0}
+.ai .t{color:var(--accent);font-weight:600}
+.mic{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed var(--teal);border-radius:12px;padding:10px 12px;margin-top:10px}
+.mic .dot{width:10px;height:10px;border-radius:50%;background:var(--cold);flex:0 0 auto}
+.mic.live .dot{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+.mic .txt{font-size:13px;color:var(--muted);flex:1;min-height:18px}
+.mic button{border:0;background:var(--teal);color:#fff;border-radius:999px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.mic.live button{background:var(--accent)}
+.mic button svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hint{font-size:12px;color:var(--muted);line-height:1.4;margin-top:8px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:13.5px;margin-top:6px}
+.kv div:nth-child(odd){color:var(--muted)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-family:'Space Grotesk',Arial,sans-serif;font-size:22px;font-weight:600}
+.stat span{font-size:11px;color:var(--muted)}
+.photo{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px;display:block;max-height:220px;object-fit:cover}
+pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--dark);color:#D9E6EC;border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.45;margin-top:8px}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));background:var(--dark);color:#fff;padding:12px 14px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:5}
+.toast.on{opacity:1;transform:none}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:36px 20px;line-height:1.5}
+.bar{height:6px;background:#E9E6DE;border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--teal)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;margin-top:12px}
+.consent input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
+.del{background:transparent;border:0;color:var(--muted);font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-top:14px;display:block;width:100%}
+</style>
+</head>
+<body>
+<div class="phone">
+<header>
+  <div><button class="back" id="back" style="display:none">&#8592; Tagasi</button><h1 id="title">Messikontaktid</h1><div class="ev" id="evline"></div></div>
+  <span class="pill" id="cnt">0</span>
+</header>
+<main id="main">
+
+<!-- LEADS -->
+<section class="screen" id="s-leads">
+  <div class="stat"><div><b id="st-hot">0</b><span>kuuma</span></div><div><b id="st-warm">0</b><span>sooja</span></div><div><b id="st-sent">0</b><span>CRM-is</span></div></div>
+  <div class="chips" id="filters" style="margin-bottom:12px">
+    <button class="chip on" data-f="all">Kõik</button><button class="chip" data-f="new">Saatmata</button><button class="chip hot" data-f="Kuum">Kuum</button><button class="chip warm" data-f="Soe">Soe</button><button class="chip cold" data-f="Külm">Külm</button>
+  </div>
+  <div id="list"></div>
+  <button class="btn teal" id="sendall">Saada kõik saatmata CRM-i ja turundusse</button>
+</section>
+
+<!-- ADD -->
+<section class="screen" id="s-add">
+  <h2>Uus kontakt</h2>
+  <p class="sub">Kolm viisi, sama tulemus: kontakt läheb kliendikaardile allikaga, mille määrab süsteem.</p>
+  <button class="big acc" id="b-scan"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg></span><div><b>Skaneeri visiitkaart</b><span>Pildista kaart, telefon loeb nime, firma, telefoni ja meili.</span></div></button>
+  <input type="file" accept="image/*" capture="environment" id="file" style="display:none">
+  <button class="big" id="b-voice"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><div><b>Dikteeri</b><span>Ütle nimi, firma, telefon ja millest rääkisite. Äpp täidab väljad.</span></div></button>
+  <button class="big" id="b-manual"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><div><b>Sisesta käsitsi</b><span>Klassikaline vorm, kui kaarti ei ole ja ümberringi on lärm.</span></div></button>
+  <p class="hint" id="caphint"></p>
+</section>
+
+<!-- FORM -->
+<section class="screen" id="s-form">
+  <h2 id="formtitle">Kontakt</h2>
+  <p class="sub" id="formsub"></p>
+  <img id="photo" class="photo" alt="Visiitkaardi foto" style="display:none">
+  <div class="mic" id="micform" style="display:none"><span class="dot"></span><span class="txt" id="mictxt">Vajuta mikrofoni ja räägi</span><button id="micbtn" type="button" aria-label="Dikteeri"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <div id="busy" class="hint" style="display:none"><span class="spin" style="border-color:#c9d3d9;border-top-color:#2BA8A0"></span><span> Loen andmeid...</span></div>
+  <form id="form" autocomplete="off">
+    <label>Nimi *</label><input type="text" id="f-name" required>
+    <div class="row"><div><label>Ettevõte</label><input type="text" id="f-company"></div><div><label>Ametikoht</label><input type="text" id="f-title"></div></div>
+    <div class="row"><div><label>Telefon</label><input type="tel" id="f-phone"></div><div><label>E-post</label><input type="email" id="f-email"></div></div>
+    <label>Millest rääkisite, taust</label><textarea id="f-notes" placeholder="Nt: laiendab sadamat 2027, küsis DC-laadijate kohta"></textarea>
+    <div class="eyebrow" style="margin-top:14px">Kvalifitseeri</div>
+    <label>Temperatuur</label>
+    <div class="chips" id="c-temp"><button type="button" class="chip hot" data-v="Kuum">Kuum</button><button type="button" class="chip warm" data-v="Soe">Soe</button><button type="button" class="chip cold" data-v="Külm">Külm</button></div>
+    <label>Tooterühm</label>
+    <div class="chips" id="c-group"><button type="button" class="chip" data-v="Autolaadijad">Autolaadijad</button><button type="button" class="chip" data-v="Elektrisüsteemid">Elektrisüsteemid</button><button type="button" class="chip" data-v="Meresõidukid">Meresõidukid</button><button type="button" class="chip" data-v="Muu">Muu</button></div>
+    <label>Ostukavatsus</label>
+    <div class="chips" id="c-intent"><button type="button" class="chip" data-v="Kohe">Kohe</button><button type="button" class="chip" data-v="3 kuud">3 kuud</button><button type="button" class="chip" data-v="6-12 kuud">6-12 kuud</button><button type="button" class="chip" data-v="Ainult info">Ainult info</button></div>
+    <label>Järgmine samm</label>
+    <select id="f-next"><option>Müüja helistab</option><option>Saada pakkumine</option><option>Lisa meilivoogu</option><option>Kutsu demole</option><option>Ei vaja järeltegevust</option></select>
+    <div class="consent"><input type="checkbox" id="f-consent"><span>Kontakt nõustus, et temaga võetakse ühendust ja andmeid hoitakse CRM-is (GDPR; B2B ei vabasta).</span></div>
+    <button class="btn" type="submit">Salvesta lead</button>
+  </form>
+</section>
+
+<!-- DETAIL -->
+<section class="screen" id="s-detail">
+  <div id="detail"></div>
+</section>
+
+<!-- EVENT -->
+<section class="screen" id="s-event">
+  <h2>Üritus ja saatmine</h2>
+  <p class="sub">Allikas pannakse igale kontaktile automaatselt: "Mess: ürituse nimi". Keegi ei saa seda hiljem käsitsi muuta.</p>
+  <div class="card">
+    <label>Ürituse nimi</label><input type="text" id="e-name" placeholder="Nt: Elektriala Mess 2027">
+    <label>Kuupäev</label><input type="text" id="e-date" placeholder="Nt: 12.-13.03.2027">
+    <label>Koguja (müüja või turundaja)</label><input type="text" id="e-rep" placeholder="Sinu nimi">
+    <button class="btn sec" id="e-save">Salvesta</button>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Kuhu leadid lähevad</div>
+    <div class="kv"><div>CRM</div><div>Kliendikaart luuakse või täiendatakse; allikas, temperatuur ja tooterühm tulevad äpist</div><div>Loosijaotus</div><div>Kuumad ja soojad leadid jaotab CRM müüjate vahel loosiga</div><div>HubSpot</div><div>Meilivoog tooterühma järgi; külmad lähevad ainult voogu</div></div>
+  </div>
+  <button class="btn sec" id="csv">Laadi alla CSV (kõik leadid)</button>
+  <button class="btn sec" id="copyjson">Kopeeri JSON (CRM-i liidese näidis)</button>
+  <button class="del" id="wipe">Kustuta kõik näidisandmed sellest telefonist</button>
+  <p class="hint">Prototüüp. Andmed on ainult selles brauseris. "Saada CRM-i" koostab paketi, mille päris liides saadaks CRM-i ja HubSpoti.</p>
+</section>
+
+</main>
+<nav>
+  <button data-s="leads" class="on"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Leadid</button>
+  <button data-s="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>Lisa</button>
+  <button data-s="event"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Üritus</button>
+</nav>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ---------- state ----------
+const LS='messiapp-v1';
+let state={event:{name:'',date:'',rep:''},leads:[]};
+try{const raw=localStorage.getItem(LS);if(raw)state=Object.assign(state,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+if(!state.leads.length&&!state.seeded){
+  state.seeded=true;state.event={name:'Elektriala Mess 2026',date:'2.-3.12.2026',rep:'Liina'};
+  state.leads=[{id:'d1',name:'Marek Tamm',company:'Baltic Marine OÜ',title:'Tehnikajuht',phone:'+372 5xx xxxx',email:'marek@example.ee',notes:'Laiendab sadamat 2027, küsis DC-kiirlaadijate ja akupanga kohta.',temp:'Kuum',group:'Meresõidukid',intent:'3 kuud',next:'Müüja helistab',consent:true,method:'Skaneeritud',created:Date.now()-3600e3,status:'new',log:[]},
+  {id:'d2',name:'Kadri Lepik',company:'Põhja Kinnisvara AS',title:'Haldusjuht',phone:'',email:'kadri@example.ee',notes:'Kortermajade parklad, 12 laadijat, eelarve järgmisel aastal.',temp:'Soe',group:'Autolaadijad',intent:'6-12 kuud',next:'Lisa meilivoogu',consent:true,method:'Dikteeritud',created:Date.now()-7200e3,status:'sent',log:[{t:Date.now()-7000e3,who:'CRM',text:'Saadetud. Allikas: Mess: Elektriala Mess 2026. Voog: Autolaadijad. Loos: ootel.'}]}];
+  save();
+}
+
+// ---------- browser capabilities ----------
+let dict=null,sample=null,dl=true,sampleImages=false;
+const caphint=document.getElementById('caphint');
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    const handlers={partial:[],final:[],state:[]};let rec=null,wantStop=false;
+    dict={
+      onPartial:f=>handlers.partial.push(f),onFinal:f=>handlers.final.push(f),onState:f=>handlers.state.push(f),
+      start(){return new Promise((res,rej)=>{
+        try{rec=new SR();}catch(e){rej({code:'unavailable'});return;}
+        rec.lang='et-EE';rec.continuous=true;rec.interimResults=true;wantStop=false;
+        rec.onresult=e=>{let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else part+=r[0].transcript;}
+          if(fin)handlers.final.forEach(f=>f({text:fin.trim()}));if(part)handlers.partial.forEach(f=>f({text:part}));};
+        rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){rej({code:'not_granted'});}};
+        rec.onend=()=>{handlers.state.forEach(f=>f({state:'idle',reason:wantStop?'stopped':'ended'}));};
+        rec.onstart=()=>{handlers.state.forEach(f=>f({state:'listening'}));res();};
+        try{rec.start();}catch(e){rej({code:'unavailable'});}
+      });},
+      stop(){wantStop=true;try{rec&&rec.stop();}catch(e){}return Promise.resolve();}
+    };
+  }
+  const parts=[];
+  if(!dict)parts.push('Dikteerimine vajab Chrome\u2019i (Android, arvuti) või Safarit (iPhone); siin saab teksti trükkida.');
+  parts.push('Visiitkaardi lugemine toimub telefonis endas (tekstituvastus), fotot kuhugi ei saadeta.');
+  caphint.textContent=parts.join(' ');
+})();
+// on-device OCR
+async function ocrCard(file){
+  if(!window.Tesseract)throw new Error('ocr');
+  const w=await Tesseract.createWorker('est+eng');
+  try{const {data}=await w.recognize(file);return data.text||'';}finally{await w.terminate();}
+}
+function parseCard(text){
+  const lines=text.split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(l=>l.length>1);
+  const r={};const all=lines.join(' ');
+  const em=all.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);if(em)r.email=em[0].replace(/[.,]$/,'');
+  const ph=all.match(/(\+?\d[\d\s().-]{6,}\d)/);if(ph)r.phone=ph[1].replace(/\s{2,}/g,' ').trim();
+  const web=all.match(/\b(?:www\.)?[\w-]+\.(?:ee|com|fi|lv|lt|eu|net|org|io)\b/i);
+  const titleRe=/(juht|manager|director|direktor|CEO|CTO|CFO|COO|spetsialist|specialist|engineer|insener|sales|müügi|turundus|marketing|owner|omanik|partner|konsultant|consultant|projekt|arendus)/i;
+  const coRe=/\b(OÜ|AS|MTÜ|Oy|Ab|AB|Ltd|LLC|GmbH|Inc|SIA|UAB|ApS|A\/S)\b|\b(Group|Grupp|Solutions|Systems|Energy|Energia|Marine|Electric|Elekter)\b/i;
+  for(const l of lines){
+    if(/@|www\.|\+?\d{3,}/.test(l))continue;
+    if(!r.company&&coRe.test(l)){r.company=l;continue;}
+    if(!r.title&&titleRe.test(l)&&l.length<45){r.title=l;continue;}
+    if(!r.name&&/^[A-ZÕÄÖÜŠŽ][a-zõäöüšž-]+(\s+[A-ZÕÄÖÜŠŽ][a-zõäöüšž-]+){1,2}$/.test(l)){r.name=l;continue;}
+  }
+  if(!r.company&&web)r.company=web[0].replace(/^www\./,'').split('.')[0].replace(/^./,c=>c.toUpperCase());
+  if(r.title&&r.title===r.name)delete r.title;
+  return r;
+}
+// ---------- nav ----------
+const screens={leads:'s-leads',add:'s-add',form:'s-form',detail:'s-detail',event:'s-event'};
+let current='leads',prev='leads';
+function show(name,opts){
+  prev=current;current=name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(screens[name]).classList.add('on');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===name||(name==='form'&&b.dataset.s==='add')||(name==='detail'&&b.dataset.s==='leads')));
+  const back=document.getElementById('back');back.style.display=(name==='form'||name==='detail')?'':'none';
+  document.getElementById('title').textContent={leads:'Messikontaktid',add:'Lisa kontakt',form:'Kontakt',detail:'Lead',event:'Üritus'}[name];
+  document.getElementById('main').scrollTop=0;
+  if(name==='leads')renderList();
+  if(name==='event'){document.getElementById('e-name').value=state.event.name;document.getElementById('e-date').value=state.event.date;document.getElementById('e-rep').value=state.event.rep;}
+  renderHeader();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+document.getElementById('back').onclick=()=>{stopDict();show(current==='form'?'add':'leads');};
+function renderHeader(){
+  document.getElementById('evline').textContent=state.event.name?('Allikas: Mess: '+state.event.name):'Ürituse nimi määramata';
+  document.getElementById('cnt').textContent=state.leads.length+' leadi';
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function initials(n){return (n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();}
+function tclass(t){return t==='Kuum'?'hot':t==='Soe'?'warm':t==='Külm'?'cold':'';}
+
+// ---------- list ----------
+let filter='all';
+document.getElementById('filters').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.f;document.querySelectorAll('#filters .chip').forEach(c=>c.classList.toggle('on',c===b));renderList();};
+function renderList(){
+  const L=state.leads.slice().sort((a,b)=>b.created-a.created);
+  document.getElementById('st-hot').textContent=L.filter(l=>l.temp==='Kuum').length;
+  document.getElementById('st-warm').textContent=L.filter(l=>l.temp==='Soe').length;
+  document.getElementById('st-sent').textContent=L.filter(l=>l.status==='sent').length;
+  const F=L.filter(l=>filter==='all'||(filter==='new'?l.status!=='sent':l.temp===filter));
+  const el=document.getElementById('list');
+  if(!F.length){el.innerHTML='<div class="empty">Siin pole veel ühtegi leadi.<br>Vajuta all "Lisa" ja skaneeri esimene kaart.</div>';}
+  else el.innerHTML=F.map(l=>`<button class="lead" data-id="${l.id}"><span class="av">${esc(initials(l.name))}</span><div style="flex:1;min-width:0"><b>${esc(l.name)}</b><div class="m">${esc([l.title,l.company].filter(Boolean).join(' · '))}</div><div class="tags">${l.temp?`<span class="pill ${tclass(l.temp)}">${esc(l.temp)}</span>`:''}${l.group?`<span class="pill">${esc(l.group)}</span>`:''}${l.status==='sent'?'<span class="pill sent">CRM-is</span>':''}<span class="pill" style="background:transparent;color:#6B7780">${esc(l.method)}</span></div></div></button>`).join('');
+  el.querySelectorAll('.lead').forEach(b=>b.onclick=()=>openDetail(b.dataset.id));
+  const unsent=L.filter(l=>l.status!=='sent').length;
+  const sa=document.getElementById('sendall');sa.disabled=!unsent;sa.textContent=unsent?`Saada ${unsent} saatmata leadi CRM-i ja turundusse`:'Kõik leadid on CRM-is';
+  renderHeader();
+}
+document.getElementById('sendall').onclick=()=>{let n=0;state.leads.forEach(l=>{if(l.status!=='sent'){deliver(l);n++;}});save();renderList();toast(n+' leadi saadetud CRM-i ja HubSpoti');};
+
+// ---------- add flows ----------
+let draft=null;
+const F=id=>document.getElementById(id);
+function resetForm(){F('form').reset();if(typeof defaultSubmit!=='undefined')F('form').onsubmit=defaultSubmit;F('photo').style.display='none';F('photo').removeAttribute('src');document.querySelectorAll('#s-form .chip').forEach(c=>c.classList.remove('on'));F('busy').style.display='none';F('micform').style.display='none';F('mictxt').textContent='Vajuta mikrofoni ja räägi';}
+function setChip(groupId,val){document.querySelectorAll('#'+groupId+' .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===val));}
+function getChip(groupId){const c=document.querySelector('#'+groupId+' .chip.on');return c?c.dataset.v:'';}
+document.querySelectorAll('#c-temp,#c-group,#c-intent').forEach(g=>g.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.classList.contains('on');g.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));if(!on)b.classList.add('on');});
+
+F('b-manual').onclick=()=>{resetForm();draft={method:'Käsitsi'};F('formtitle').textContent='Sisesta käsitsi';F('formsub').textContent='Täida vähemalt nimi. Ülejäänu võib lisada hiljem häälega.';show('form');};
+
+F('b-scan').onclick=()=>F('file').click();
+F('file').onchange=async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;e.target.value='';
+  resetForm();draft={method:'Skaneeritud'};F('formtitle').textContent='Skaneeritud kaart';F('formsub').textContent='Kontrolli, mida AI kaardilt luges, ja paranda vajadusel.';
+  const url=URL.createObjectURL(file);F('photo').src=url;F('photo').style.display='';show('form');
+  F('busy').style.display='';F('busy').lastChild.textContent=' Loen kaarti (10-20 s)...';
+  try{const text=await ocrCard(file);const r=parseCard(text);fillFields(r);if(!r.name&&!r.email&&!r.phone)toast('Teksti ei leidnud, täida väljad ise');else toast('Kaart loetud, kontrolli üle');}
+  catch(err){toast('Lugemine ei õnnestunud, täida väljad ise');}
+  F('busy').style.display='none';
+};
+
+F('b-voice').onclick=()=>{resetForm();draft={method:'Dikteeritud'};F('formtitle').textContent='Dikteeri kontakt';F('formsub').textContent=dict?'Räägi vabalt: nimi, firma, telefon, meil ja millest rääkisite. Kui lõpetad, täidab AI väljad.':'Dikteerimine pole selles brauseris saadaval. Kirjuta jutt märkuste lahtrisse.';F('micform').style.display='';show('form');if(!dict)F('mictxt').textContent='Kõnetuvastus puudub selles brauseris';};
+
+function fillFields(r){
+  if(!r||typeof r!=='object')return;
+  const put=(id,v)=>{if(v&&!F(id).value)F(id).value=String(v).trim();};
+  put('f-name',r.name);put('f-company',r.company);put('f-title',r.title);put('f-phone',r.phone);put('f-email',r.email);
+  if(r.notes){F('f-notes').value=(F('f-notes').value?F('f-notes').value+'\n':'')+r.notes;}
+  if(r.temperature&&['Kuum','Soe','Külm'].includes(r.temperature))setChip('c-temp',r.temperature);
+  if(r.group&&['Autolaadijad','Elektrisüsteemid','Meresõidukid','Muu'].includes(r.group))setChip('c-group',r.group);
+  if(r.intent&&['Kohe','3 kuud','6-12 kuud','Ainult info'].includes(r.intent))setChip('c-intent',r.intent);
+}
+// rule-based fallback when AI reading is unavailable
+function parseLocal(text){
+  const r={};const em=text.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(em)r.email=em[0];
+  const ph=text.match(/(\+?\d[\d\s-]{6,}\d)/);if(ph)r.phone=ph[1].trim();
+  const t=text.toLowerCase();
+  if(/kuum|kohe|otsus|tellib/.test(t))r.temperature='Kuum';else if(/soe|huvi|pakkumi/.test(t))r.temperature='Soe';else if(/külm|info|hiljem/.test(t))r.temperature='Külm';
+  if(/laadija|parkla|elektriauto/.test(t))r.group='Autolaadijad';else if(/paat|sadam|mere|laev/.test(t))r.group='Meresõidukid';else if(/elektrisüsteem|alajaam|kilp|kaabel/.test(t))r.group='Elektrisüsteemid';
+  if(/kohe|sel kuul/.test(t))r.intent='Kohe';else if(/kvartal|kolme kuu|3 kuu/.test(t))r.intent='3 kuud';else if(/aasta|poole aasta|sügis|kevad/.test(t))r.intent='6-12 kuud';
+  const nm=text.match(/nimi(?: on)?\s+([A-ZÕÄÖÜ][\wõäöüšž-]+(?:\s+[A-ZÕÄÖÜ][\wõäöüšž-]+)?)/);if(nm)r.name=nm[1];
+  const co=text.match(/(?:firma|ettevõte)(?: on)?\s+([A-ZÕÄÖÜ][\wõäöüšž&. -]{1,40}?)(?:[,.]|\s+(?:telefon|meil|e-post|rääkisime)|$)/i);if(co)r.company=co[1].trim();
+  return r;
+}
+async function interpret(text,forLead){const r=parseLocal(text);if(forLead)r.summary='';return r;}
+// ---------- dictation (shared) ----------
+let dictTarget=null,dictBuf='';
+function stopDict(){if(dict&&dictTarget){try{dict.stop();}catch(e){}}}
+function bindMic(btn,box,txtEl,onDone){
+  btn.onclick=()=>{
+    if(!dict){return;}
+    if(dictTarget===box){dict.stop().catch(()=>{});return;}
+    dictTarget=box;dictBuf='';box.classList.add('live');txtEl.textContent='Kuulan...';
+    dict.start().catch(err=>{box.classList.remove('live');dictTarget=null;txtEl.textContent=err&&err.code==='not_granted'?'Mikrofon keelatud. Trüki tekst.':'Ei saanud alustada, proovi uuesti.';});
+  };
+  // handlers are registered once globally below
+  box._onDone=onDone;box._txt=txtEl;
+}
+(()=>{
+  const d=dict;if(!d)return;
+  d.onPartial(({text})=>{if(dictTarget)dictTarget._txt.textContent=(dictBuf+' '+text).trim();});
+  d.onFinal(({text})=>{if(dictTarget){dictBuf=(dictBuf+' '+text).trim();dictTarget._txt.textContent=dictBuf;}});
+  d.onState(({state:s})=>{if(s==='idle'&&dictTarget){const box=dictTarget;dictTarget=null;box.classList.remove('live');const t=dictBuf.trim();if(t&&box._onDone)box._onDone(t);else box._txt.textContent='Midagi ei kuulnud. Proovi uuesti.';}});
+})();
+bindMic(F('micbtn'),F('micform'),F('mictxt'),async text=>{
+  F('busy').style.display='';F('mictxt').textContent=text;
+  const r=await interpret(text,false);
+  if(!r.notes&&!F('f-notes').value)r.notes=text;
+  fillFields(r);F('busy').style.display='none';toast('Väljad täidetud, kontrolli üle');
+});
+
+// ---------- save ----------
+F('form').onsubmit=e=>{
+  e.preventDefault();stopDict();
+  const lead=Object.assign({id:'l'+Date.now().toString(36),created:Date.now(),status:'new',log:[]},draft||{method:'Käsitsi'});
+  lead.name=F('f-name').value.trim();lead.company=F('f-company').value.trim();lead.title=F('f-title').value.trim();lead.phone=F('f-phone').value.trim();lead.email=F('f-email').value.trim();lead.notes=F('f-notes').value.trim();
+  lead.temp=getChip('c-temp');lead.group=getChip('c-group');lead.intent=getChip('c-intent');lead.next=F('f-next').value;lead.consent=F('f-consent').checked;
+  if(!lead.name){toast('Nimi on kohustuslik');return;}
+  state.leads.push(lead);save();toast('Lead salvestatud');openDetail(lead.id);
+};
+
+// ---------- detail ----------
+function openDetail(id){
+  const l=state.leads.find(x=>x.id===id);if(!l)return;
+  const flow=l.group?('HubSpot: voog "'+l.group+'"'):'HubSpot: voog määramata (lisa tooterühm)';
+  const route=l.temp==='Külm'?'Ainult meilivoog, müüjale ei jaotata':l.temp?'Loosiga müüjale 24 h jooksul + meilivoog':'Temperatuur määramata';
+  document.getElementById('detail').innerHTML=`
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="av" style="width:48px;height:48px;border-radius:14px;background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:600;font-family:'Space Grotesk',Arial,sans-serif">${esc(initials(l.name))}</span><div><h2 style="margin:0">${esc(l.name)}</h2><div class="sub" style="margin:0">${esc([l.title,l.company].filter(Boolean).join(' · '))}</div></div></div>
+  <div class="chips" style="margin-bottom:12px">${l.temp?`<span class="pill ${tclass(l.temp)}">${esc(l.temp)}</span>`:''}${l.group?`<span class="pill">${esc(l.group)}</span>`:''}${l.intent?`<span class="pill">${esc(l.intent)}</span>`:''}<span class="pill ${l.status==='sent'?'sent':''}">${l.status==='sent'?'CRM-is':'Saatmata'}</span></div>
+  <div class="card"><div class="eyebrow">Kontakt</div><div class="kv"><div>Telefon</div><div>${esc(l.phone||'-')}</div><div>E-post</div><div>${esc(l.email||'-')}</div><div>Allikas</div><div>Mess: ${esc(state.event.name||'?')} <span style="color:#6B7780">(määras süsteem)</span></div><div>Kogus</div><div>${esc(state.event.rep||'-')} · ${esc(l.method)}</div><div>Nõusolek</div><div>${l.consent?'Jah':'<span style="color:#E8572A">Puudub, küsi enne saatmist</span>'}</div></div></div>
+  <div class="card"><div class="eyebrow">Taust ja märkused</div><div style="font-size:14px;line-height:1.45">${esc(l.notes||'Märkusi pole veel.')}</div>
+    <div id="notes">${(l.log||[]).map(n=>`<div class="note ${n.who==='AI'?'ai':''}"><div class="t">${esc(n.who)} · ${new Date(n.t).toLocaleString('et-EE',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})}</div>${esc(n.text)}</div>`).join('')}</div>
+    <div class="mic" id="micnote"><span class="dot"></span><span class="txt" id="micnotetxt">${dict?'Lisa häälega: ostukavatsus, millest rääkisite, taust':'Kõnetuvastus pole selles brauseris saadaval'}</span><button type="button" id="micnotebtn" aria-label="Dikteeri märkus" ${dict?'':'disabled style="opacity:.4"'}><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="row" style="margin-top:8px"><input type="text" id="notetxt" placeholder="või trüki märkus"><button class="btn sm sec" id="noteadd" type="button" style="flex:0 0 auto">Lisa</button></div>
+    <div id="notebusy" class="hint" style="display:none"><span class="spin" style="border-color:#c9d3d9;border-top-color:#2BA8A0"></span> Uuendan leadi...</div>
+  </div>
+  <div class="card"><div class="eyebrow">Mis juhtub saatmisel</div><div class="kv"><div>CRM</div><div>Kliendikaart: allikas, temperatuur, tooterühm, märkused, järgmine samm: ${esc(l.next||'-')}</div><div>Müük</div><div>${route}</div><div>Turundus</div><div>${esc(flow)}</div></div></div>
+  <button class="btn teal" id="send" ${l.status==='sent'?'disabled':''}>${l.status==='sent'?'Saadetud CRM-i ja turundusse':'Saada CRM-i ja turundusse'}</button>
+  <button class="btn sec" id="editlead">Muuda välju</button>
+  <details style="margin-top:12px"><summary style="font-size:13px;color:#6B7780;cursor:pointer">Näita paketti, mille CRM saab</summary><pre>${esc(JSON.stringify(payload(l),null,2))}</pre></details>
+  <button class="del" id="dellead">Kustuta see lead</button>`;
+  show('detail');
+  const addNote=async(text,who)=>{
+    l.log=l.log||[];l.log.push({t:Date.now(),who:who||state.event.rep||'Müüja',text});
+    document.getElementById('notebusy').style.display='';
+    const r=await interpret(text,true);
+    const ch=[];
+    if(r.temperature&&r.temperature!==l.temp){ch.push('temperatuur '+(l.temp||'-')+' → '+r.temperature);l.temp=r.temperature;}
+    if(r.group&&r.group!==l.group){ch.push('tooterühm → '+r.group);l.group=r.group;}
+    if(r.intent&&r.intent!==l.intent){ch.push('ostukavatsus → '+r.intent);l.intent=r.intent;}
+    if(r.next&&r.next!==l.next){ch.push('järgmine samm → '+r.next);l.next=r.next;}
+    if(ch.length)l.log.push({t:Date.now(),who:'AI',text:'Uuendasin: '+ch.join(', ')+'.'});
+    if(l.status==='sent')l.status='new';
+    save();openDetail(l.id);toast(ch.length?'Lead uuendatud':'Märkus lisatud');
+  };
+  bindMic(document.getElementById('micnotebtn'),document.getElementById('micnote'),document.getElementById('micnotetxt'),t=>addNote(t));
+  document.getElementById('noteadd').onclick=()=>{const v=document.getElementById('notetxt').value.trim();if(v)addNote(v);};
+  document.getElementById('notetxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('noteadd').click();}};
+  document.getElementById('send').onclick=()=>{if(!l.consent&&!document.getElementById('send').dataset.warned){document.getElementById('send').dataset.warned='1';toast('Nõusolek puudub. Vajuta uuesti, kui küsisid suuliselt.');return;}deliver(l);save();openDetail(l.id);toast('Saadetud: CRM, loos ja HubSpoti voog');};
+  document.getElementById('editlead').onclick=()=>{resetForm();draft={method:l.method,editId:l.id};F('formtitle').textContent='Muuda leadi';F('formsub').textContent='';F('f-name').value=l.name;F('f-company').value=l.company||'';F('f-title').value=l.title||'';F('f-phone').value=l.phone||'';F('f-email').value=l.email||'';F('f-notes').value=l.notes||'';setChip('c-temp',l.temp);setChip('c-group',l.group);setChip('c-intent',l.intent);F('f-next').value=l.next||'Müüja helistab';F('f-consent').checked=!!l.consent;F('micform').style.display=dict?'':'none';show('form');
+    F('form').onsubmit=e=>{e.preventDefault();stopDict();l.name=F('f-name').value.trim();l.company=F('f-company').value.trim();l.title=F('f-title').value.trim();l.phone=F('f-phone').value.trim();l.email=F('f-email').value.trim();l.notes=F('f-notes').value.trim();l.temp=getChip('c-temp');l.group=getChip('c-group');l.intent=getChip('c-intent');l.next=F('f-next').value;l.consent=F('f-consent').checked;save();F('form').onsubmit=defaultSubmit;openDetail(l.id);toast('Salvestatud');};
+  };
+  document.getElementById('dellead').onclick=()=>{if(document.getElementById('dellead').dataset.c){state.leads=state.leads.filter(x=>x.id!==l.id);save();show('leads');toast('Kustutatud');}else{document.getElementById('dellead').dataset.c='1';document.getElementById('dellead').textContent='Vajuta veel kord kustutamiseks';}};
+}
+const defaultSubmit=F('form').onsubmit;
+
+// ---------- delivery ----------
+function payload(l){
+  return {source:{type:'event',name:'Mess: '+(state.event.name||''),date:state.event.date||'',collected_by:state.event.rep||'',method:l.method,set_by:'system',editable:false},
+    contact:{name:l.name,company:l.company||'',title:l.title||'',phone:l.phone||'',email:l.email||'',consent_recorded:!!l.consent},
+    lead:{temperature:l.temp||null,product_group:l.group||null,buying_intent:l.intent||null,next_step:l.next||null,notes:l.notes||'',voice_log:(l.log||[]).filter(n=>n.who!=='CRM').map(n=>({at:new Date(n.t).toISOString(),by:n.who,text:n.text}))},
+    routing:{crm:'create_or_update_contact',sales:l.temp&&l.temp!=='Külm'?'lottery_assign_within_24h':'none',hubspot_flow:l.group?('flow_'+l.group.toLowerCase().replace(/[^a-z0-9]+/g,'_')):null,retargeting:l.temp==='Soe'}};
+}
+function deliver(l){l.status='sent';l.log=l.log||[];l.log.push({t:Date.now(),who:'CRM',text:'Saadetud. Allikas: Mess: '+(state.event.name||'?')+'. '+(l.group?'Voog: '+l.group+'. ':'')+(l.temp&&l.temp!=='Külm'?'Loos: ootel.':'Müüjale ei jaotata (külm).')});}
+
+// ---------- event / export ----------
+F('e-save').onclick=()=>{state.event={name:F('e-name').value.trim(),date:F('e-date').value.trim(),rep:F('e-rep').value.trim()};save();renderHeader();toast('Üritus salvestatud');};
+F('csv').onclick=async()=>{
+  const cols=['Nimi','Ettevõte','Ametikoht','Telefon','E-post','Allikas','Temperatuur','Tooterühm','Ostukavatsus','Järgmine samm','Nõusolek','Kogumisviis','Staatus','Märkused'];
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=state.leads.map(l=>[l.name,l.company,l.title,l.phone,l.email,'Mess: '+(state.event.name||''),l.temp,l.group,l.intent,l.next,l.consent?'jah':'ei',l.method,l.status==='sent'?'CRM-is':'saatmata',(l.notes||'')+' '+(l.log||[]).map(n=>n.text).join(' | ')].map(q).join(';'));
+  const csv='﻿'+cols.join(';')+'\n'+rows.join('\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='messikontaktid.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('CSV salvestatud');}catch(e){toast('Allalaadimine ei õnnestunud');}
+};
+F('copyjson').onclick=async()=>{const txt=JSON.stringify(state.leads.map(payload),null,2);try{await navigator.clipboard.writeText(txt);toast('JSON kopeeritud');}catch(e){toast('Kopeerimine ei õnnestunud');}};
+F('wipe').onclick=()=>{if(F('wipe').dataset.c){state={event:{name:'',date:'',rep:''},leads:[],seeded:true};save();show('leads');toast('Tühjendatud');}else{F('wipe').dataset.c='1';F('wipe').textContent='Vajuta veel kord: kustutab kõik leadid sellest telefonist';}};
+
+show('leads');
+</script>
+</body>
+</html>
