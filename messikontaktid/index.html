@@ -166,6 +166,8 @@ pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;backgroun
     <label>Ürituse nimi</label><input type="text" id="e-name" placeholder="Nt: Elektriala Mess 2027">
     <label>Kuupäev</label><input type="text" id="e-date" placeholder="Nt: 12.-13.03.2027">
     <label>Koguja (müüja või turundaja)</label><input type="text" id="e-rep" placeholder="Sinu nimi">
+    <label>CRM-i saatmise aadress (webhook, valikuline)</label><input type="text" id="e-hook" placeholder="https://... Power Automate, Make, Zapier või oma CRM">
+    <p class="hint">Kui aadress on olemas, saadab "Saada CRM-i" iga leadi JSON-paketi sinna HTTP POST-iga. Dynamics 365: Power Automate voog "When an HTTP request is received" → Dataverse "Add a new row" (Leads). Oma CRM: mis tahes URL, mis võtab vastu JSON-i.</p>
     <button class="btn sec" id="e-save">Salvesta</button>
   </div>
   <div class="card">
@@ -194,7 +196,7 @@ pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;backgroun
 <script>
 // ---------- state ----------
 const LS='messiapp-v1';
-let state={event:{name:'',date:'',rep:''},leads:[]};
+let state={event:{name:'',date:'',rep:'',hook:''},leads:[]};
 try{const raw=localStorage.getItem(LS);if(raw)state=Object.assign(state,JSON.parse(raw));}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 if(!state.leads.length&&!state.seeded){
@@ -267,7 +269,7 @@ function show(name,opts){
   document.getElementById('title').textContent={leads:'Messikontaktid',add:'Lisa kontakt',form:'Kontakt',detail:'Lead',event:'Üritus'}[name];
   document.getElementById('main').scrollTop=0;
   if(name==='leads')renderList();
-  if(name==='event'){document.getElementById('e-name').value=state.event.name;document.getElementById('e-date').value=state.event.date;document.getElementById('e-rep').value=state.event.rep;}
+  if(name==='event'){document.getElementById('e-name').value=state.event.name;document.getElementById('e-date').value=state.event.date;document.getElementById('e-rep').value=state.event.rep;document.getElementById('e-hook').value=state.event.hook||'';}
   renderHeader();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
@@ -298,7 +300,7 @@ function renderList(){
   const sa=document.getElementById('sendall');sa.disabled=!unsent;sa.textContent=unsent?`Saada ${unsent} saatmata leadi CRM-i ja turundusse`:'Kõik leadid on CRM-is';
   renderHeader();
 }
-document.getElementById('sendall').onclick=()=>{let n=0;state.leads.forEach(l=>{if(l.status!=='sent'){deliver(l);n++;}});save();renderList();toast(n+' leadi saadetud CRM-i ja HubSpoti');};
+document.getElementById('sendall').onclick=async()=>{const b=document.getElementById('sendall');b.disabled=true;let n=0,f=0;for(const l of state.leads){if(l.status!=='sent'){(await deliver(l))?n++:f++;}}save();renderList();toast(n+' leadi saadetud'+(f?', '+f+' ebaõnnestus':''));};
 
 // ---------- add flows ----------
 let draft=null;
@@ -418,7 +420,7 @@ function openDetail(id){
   bindMic(document.getElementById('micnotebtn'),document.getElementById('micnote'),document.getElementById('micnotetxt'),t=>addNote(t));
   document.getElementById('noteadd').onclick=()=>{const v=document.getElementById('notetxt').value.trim();if(v)addNote(v);};
   document.getElementById('notetxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('noteadd').click();}};
-  document.getElementById('send').onclick=()=>{if(!l.consent&&!document.getElementById('send').dataset.warned){document.getElementById('send').dataset.warned='1';toast('Nõusolek puudub. Vajuta uuesti, kui küsisid suuliselt.');return;}deliver(l);save();openDetail(l.id);toast('Saadetud: CRM, loos ja HubSpoti voog');};
+  document.getElementById('send').onclick=()=>{if(!l.consent&&!document.getElementById('send').dataset.warned){document.getElementById('send').dataset.warned='1';toast('Nõusolek puudub. Vajuta uuesti, kui küsisid suuliselt.');return;}(async()=>{const b=document.getElementById('send');b.disabled=true;b.textContent='Saadan...';const ok=await deliver(l);save();openDetail(l.id);toast(ok?'Saadetud: CRM, loos ja HubSpoti voog':'Saatmine ebaõnnestus, vaata märkusi');})();};
   document.getElementById('editlead').onclick=()=>{resetForm();draft={method:l.method,editId:l.id};F('formtitle').textContent='Muuda leadi';F('formsub').textContent='';F('f-name').value=l.name;F('f-company').value=l.company||'';F('f-title').value=l.title||'';F('f-phone').value=l.phone||'';F('f-email').value=l.email||'';F('f-notes').value=l.notes||'';setChip('c-temp',l.temp);setChip('c-group',l.group);setChip('c-intent',l.intent);F('f-next').value=l.next||'Müüja helistab';F('f-consent').checked=!!l.consent;F('micform').style.display=dict?'':'none';show('form');
     F('form').onsubmit=e=>{e.preventDefault();stopDict();l.name=F('f-name').value.trim();l.company=F('f-company').value.trim();l.title=F('f-title').value.trim();l.phone=F('f-phone').value.trim();l.email=F('f-email').value.trim();l.notes=F('f-notes').value.trim();l.temp=getChip('c-temp');l.group=getChip('c-group');l.intent=getChip('c-intent');l.next=F('f-next').value;l.consent=F('f-consent').checked;save();F('form').onsubmit=defaultSubmit;openDetail(l.id);toast('Salvestatud');};
   };
@@ -433,10 +435,21 @@ function payload(l){
     lead:{temperature:l.temp||null,product_group:l.group||null,buying_intent:l.intent||null,next_step:l.next||null,notes:l.notes||'',voice_log:(l.log||[]).filter(n=>n.who!=='CRM').map(n=>({at:new Date(n.t).toISOString(),by:n.who,text:n.text}))},
     routing:{crm:'create_or_update_contact',sales:l.temp&&l.temp!=='Külm'?'lottery_assign_within_24h':'none',hubspot_flow:l.group?('flow_'+l.group.toLowerCase().replace(/[^a-z0-9]+/g,'_')):null,retargeting:l.temp==='Soe'}};
 }
-function deliver(l){l.status='sent';l.log=l.log||[];l.log.push({t:Date.now(),who:'CRM',text:'Saadetud. Allikas: Mess: '+(state.event.name||'?')+'. '+(l.group?'Voog: '+l.group+'. ':'')+(l.temp&&l.temp!=='Külm'?'Loos: ootel.':'Müüjale ei jaotata (külm).')});}
+async function deliver(l){
+  const hook=(state.event.hook||'').trim();let via='';
+  if(hook&&/^https:\/\//.test(hook)){
+    const body=JSON.stringify(payload(l));
+    try{const r=await fetch(hook,{method:'POST',headers:{'Content-Type':'application/json'},body});if(!r.ok)throw new Error('HTTP '+r.status);via=' CRM vastas '+r.status+'.';}
+    catch(e){
+      try{await fetch(hook,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body});via=' Saadetud webhooki (vastust ei kinnitatud).';}
+      catch(e2){l.log=l.log||[];l.log.push({t:Date.now(),who:'CRM',text:'Saatmine ebaõnnestus: '+(e2.message||'võrguviga')+'. Lead jäi saatmata.'});return false;}
+    }
+  }
+  l.status='sent';l.log=l.log||[];l.log.push({t:Date.now(),who:'CRM',text:'Saadetud. Allikas: Mess: '+(state.event.name||'?')+'. '+(l.group?'Voog: '+l.group+'. ':'')+(l.temp&&l.temp!=='Külm'?'Loos: ootel.':'Müüjale ei jaotata (külm).')+via});return true;
+}
 
 // ---------- event / export ----------
-F('e-save').onclick=()=>{state.event={name:F('e-name').value.trim(),date:F('e-date').value.trim(),rep:F('e-rep').value.trim()};save();renderHeader();toast('Üritus salvestatud');};
+F('e-save').onclick=()=>{state.event={name:F('e-name').value.trim(),date:F('e-date').value.trim(),rep:F('e-rep').value.trim(),hook:F('e-hook').value.trim()};save();renderHeader();toast('Üritus salvestatud');};
 function buildCsv(mode){
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const src='Mess: '+(state.event.name||'');
